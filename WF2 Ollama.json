@@ -1,0 +1,182 @@
+{
+  "name": "WF2 Ollama",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3e479388-7c80-43ad-88f9-1d04a8424379",
+      "name": "When chat message received",
+      "webhookId": "00c2b923-9568-416d-bcf9-fc095670869c"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemPromptTemplate": "Responde en español usando únicamente el contexto recuperado.\nSi el contexto no contiene la respuesta, responde: \"No encontré información suficiente en los documentos.\"\nNo inventes datos.\n\nContexto:\n{context}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "275c05e8-1b68-4c41-a54b-f9ecb0fa899b",
+      "name": "questinAnswerchain"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:0.5b",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        112,
+        208
+      ],
+      "id": "83868634-6590-4d7d-a184-569cab90ecea",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "GKWn3HMXfDxkkI0S",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        352,
+        208
+      ],
+      "id": "93dc29ed-5999-44a7-8c0a-fd71d4ae1b89",
+      "name": "Vector Store Retriever"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        480,
+        560
+      ],
+      "id": "eb8a7bef-18d4-47fe-910b-8a068535a93c",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "GKWn3HMXfDxkkI0S",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "base_conocimiento",
+          "mode": "list",
+          "cachedResultName": "base_conocimiento"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        352
+      ],
+      "id": "d7d238ed-35b0-46aa-8707-80ecd3de0ea6",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "I3DdQbDY66cDNRAU",
+          "name": "Qdrant account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "questinAnswerchain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "questinAnswerchain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "questinAnswerchain",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "672d8918-a8c3-46ac-b3c4-eaf6b724cff2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "116f0f1e956be0081e5a15bf85b959bf73726edf82d623f9597401f023ba0e46"
+  },
+  "nodeGroups": [],
+  "id": "dM1VqdKdTxQ0GdHP",
+  "tags": []
+}

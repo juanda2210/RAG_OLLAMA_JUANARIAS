@@ -1,0 +1,185 @@
+{
+  "name": "WF1 Ollama",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4a28e0ea-26ae-4d40-bf43-dffe7a1d09a9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/documentos/*",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b596ced5-75b5-42f8-844c-343cc24f16c0",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "base_conocimiento",
+          "mode": "list",
+          "cachedResultName": "base_conocimiento"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        0
+      ],
+      "id": "a5a23c06-bb91-4593-b49c-8bca951c1d5c",
+      "name": "qdrantvectorstore",
+      "credentials": {
+        "qdrantApi": {
+          "id": "I3DdQbDY66cDNRAU",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "17b09883-8796-4e46-80c4-e695bc29c551",
+      "name": "EmbeddingsOllama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "GKWn3HMXfDxkkI0S",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "origen",
+                "value": "={{ $json.fileName}} "
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        144
+      ],
+      "id": "36f130a8-584a-4389-98e8-794d132c5dd5",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 120,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        640,
+        352
+      ],
+      "id": "94ad597c-955e-4f9a-b351-52f8dedbf2ec",
+      "name": "recursivecharactertextsplitter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "qdrantvectorstore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EmbeddingsOllama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "qdrantvectorstore",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "qdrantvectorstore",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recursivecharactertextsplitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7f85fcb1-dae2-40d4-a7e2-2ae33c6049e5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "116f0f1e956be0081e5a15bf85b959bf73726edf82d623f9597401f023ba0e46"
+  },
+  "nodeGroups": [],
+  "id": "UCivzmWI7t3MsARR",
+  "tags": []
+}
